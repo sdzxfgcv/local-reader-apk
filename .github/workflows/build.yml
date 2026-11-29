@@ -30,7 +30,7 @@ jobs:
           echo "build-tools=$BUILD_TOOLS  android.jar=$ANDROID_JAR"
           rm -rf build && mkdir -p build/classes build/dex build/gen
           "$BUILD_TOOLS/aapt2" link --manifest AndroidManifest.xml -I "$ANDROID_JAR" \
-            -o build/base.apk --java build/gen --min-sdk-version 24 --target-sdk-version 35
+            -A assets -o build/base.apk --java build/gen --min-sdk-version 24 --target-sdk-version 35
           javac --release 11 -encoding UTF-8 -cp "$ANDROID_JAR" -d build/classes \
             $(find java -name '*.java') $(find build/gen -name '*.java')
           "$BUILD_TOOLS/d8" --lib "$ANDROID_JAR" --min-api 24 --output build/dex \
@@ -46,21 +46,21 @@ jobs:
             --ks reader-release.p12 --ks-type PKCS12 \
             --ks-pass pass:localreader2026 --key-pass pass:localreader2026 \
             --ks-key-alias reader --v1-signing-enabled true --v2-signing-enabled true \
-            --out build/LocalReader-v1.0.apk build/LocalReader-unsigned.apk
-          "$BUILD_TOOLS/apksigner" verify --print-certs build/LocalReader-v1.0.apk
-          ls -lh build/LocalReader-v1.0.apk
+            --out build/LocalReader-v1.1.apk build/LocalReader-unsigned.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs build/LocalReader-v1.1.apk
+          ls -lh build/LocalReader-v1.1.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: LocalReader-APK
-          path: build/LocalReader-v1.0.apk
+          path: build/LocalReader-v1.1.apk
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.0 build/LocalReader-v1.0.apk \
-            --title "本地阅读 v1.0" \
-            --notes "纯本地 TXT/EPUB 阅读器：书架、章节目录、书签、字号/行距/主题、进度保存。" \
-          || gh release upload v1.0 build/LocalReader-v1.0.apk --clobber
+          gh release create v1.1 build/LocalReader-v1.1.apk \
+            --title "本地阅读 v1.1" \
+            --notes "新增在线公版书库：Standard Ebooks 99 本 EPUB + Gutenberg 机构镜像 5 本 TXT，白名单与版权校验，不含盗版源。" \
+          || gh release upload v1.1 build/LocalReader-v1.1.apk --clobber
