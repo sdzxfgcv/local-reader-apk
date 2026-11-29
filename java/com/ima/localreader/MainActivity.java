@@ -116,6 +116,16 @@ public class MainActivity extends Activity {
         });
         root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1f));
 
+        Button online = new Button(this);
+        online.setText("在线书库 · 公版书");
+        online.setTextSize(15);
+        online.setTextColor(0xFFFFFFFF);
+        online.setBackgroundColor(0xFF3A6EA5);
+        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-1, -2);
+        op.setMargins(36, 0, 36, 8);
+        online.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, OnlineActivity.class)));
+        root.addView(online, op);
+
         Button help = new Button(this);
         help.setText("使用说明");
         help.setTextSize(14);
